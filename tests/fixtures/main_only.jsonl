@@ -1,0 +1,20 @@
+{"kind":"raw","ts":1700000000.0,"ev":"SessionStart","sid":"s1","cwd":"/work/repo","extra":{"source":"startup","model":"x"}}
+{"kind":"raw","ts":1700000001.0,"ev":"UserPromptSubmit","sid":"s1","cwd":"/work/repo","extra":{"prompt":"Fix the flaky login test"}}
+{"kind":"raw","ts":1700000001.5,"ev":"UserPromptSubmit","sid":"s1","cwd":"/work/repo","extra":{"prompt":"second prompt ignored"}}
+{"kind":"raw","ts":1700000002.0,"ev":"PreToolUse","sid":"s1","cwd":"/work/repo","tool":"Read","tuid":"r1","input":{"file_path":"/work/repo/src/login.ts"}}
+{"kind":"raw","ts":1700000003.0,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"Read","tuid":"r1","input":{"file_path":"/work/repo/src/login.ts"},"ok":true,"dur_ms":1000.0}
+{"kind":"raw","ts":1700000004.0,"ev":"PreToolUse","sid":"s1","cwd":"/work/repo","tool":"Grep","tuid":"g1","input":{"pattern":"flaky"}}
+{"kind":"raw","ts":1700000004.5,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"Grep","tuid":"g1","input":{"pattern":"flaky"},"ok":true,"dur_ms":500.0}
+{"kind":"raw","ts":1700000005.0,"ev":"PreToolUse","sid":"s1","cwd":"/work/repo","tool":"Glob","tuid":"g2","input":{"pattern":"**/*.ts"}}
+{"kind":"raw","ts":1700000005.2,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"Glob","tuid":"g2","input":{"pattern":"**/*.ts"},"ok":true,"dur_ms":200.0}
+{"kind":"raw","ts":1700000006.0,"ev":"PreToolUse","sid":"s1","cwd":"/work/repo","tool":"Edit","tuid":"e1","input":{"file_path":"/work/repo/src/login.ts"}}
+{"kind":"raw","ts":1700000008.0,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"Edit","tuid":"e1","input":{"file_path":"/work/repo/src/login.ts"},"resp":{"filePath":"/work/repo/src/login.ts"},"ok":true,"dur_ms":2000.0}
+{"kind":"raw","ts":1700000009.0,"ev":"PreToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"b1","input":{"command":"ls -la /work/repo/src/some/very/long/directory/name/here"}}
+{"kind":"raw","ts":1700000010.0,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"b1","input":{"command":"ls -la /work/repo/src/some/very/long/directory/name/here"},"resp":{"exit_code":0,"stdout_tail":"x","stderr_tail":""},"ok":true,"dur_ms":1000.0}
+{"kind":"raw","ts":1700000011.0,"ev":"PreToolUse","sid":"s1","cwd":"/work/repo","tool":"WebFetch","tuid":"w1","input":{"url":"https://example.com"}}
+{"kind":"raw","ts":1700000011.7,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"WebFetch","tuid":"w1","input":{"url":"https://example.com"},"ok":true,"dur_ms":700.0}
+{"kind":"raw","ts":1700000012.0,"ev":"PreToolUse","sid":"s1","cwd":"/work/repo","tool":"TodoWrite","tuid":"o1"}
+{"kind":"raw","ts":1700000012.1,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"TodoWrite","tuid":"o1","ok":true,"dur_ms":100.0}
+{"kind":"raw","ts":1700000013.0,"ev":"PreToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"b2","input":{"command":"false"}}
+{"kind":"raw","ts":1700000013.5,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"b2","input":{"command":"false"},"resp":{"exit_code":1,"stdout_tail":"","stderr_tail":""},"ok":false,"dur_ms":500.0}
+{"kind":"raw","ts":1700000014.0,"ev":"Stop","sid":"s1","cwd":"/work/repo"}

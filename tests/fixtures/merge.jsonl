@@ -1,0 +1,14 @@
+{"kind":"raw","ts":1700000000.0,"ev":"SessionStart","sid":"s1","cwd":"/work/repo","extra":{}}
+{"kind":"raw","ts":1700000001.0,"ev":"PreToolUse","sid":"s1","tool":"Agent","tuid":"M1","input":{"description":"impl-1","subagent_type":"general-purpose","isolation":"worktree"}}
+{"kind":"git","ts":1700000001.5,"repo":"/work/repo","main_branch":"main","main_head":"m1","worktrees":[{"path":"/work/repo","branch":"main","head":"h0","is_main":true},{"path":"/work/repo/.claude/worktrees/impl-1","branch":"worktree-impl-1","head":"h1","is_main":false}],"merged":[]}
+{"kind":"raw","ts":1700000002.0,"ev":"SubagentStart","sid":"s1","aid":"m-1","atype":"general-purpose","cwd":"/work/repo/.claude/worktrees/impl-1"}
+{"kind":"raw","ts":1700000003.0,"ev":"PreToolUse","sid":"s1","aid":"m-1","atype":"general-purpose","cwd":"/work/repo/.claude/worktrees/impl-1","tool":"Edit","tuid":"me1","input":{"file_path":"/work/repo/.claude/worktrees/impl-1/src/a.ts"}}
+{"kind":"raw","ts":1700000004.0,"ev":"PostToolUse","sid":"s1","aid":"m-1","atype":"general-purpose","cwd":"/work/repo/.claude/worktrees/impl-1","tool":"Edit","tuid":"me1","input":{"file_path":"/work/repo/.claude/worktrees/impl-1/src/a.ts"},"ok":true,"dur_ms":1000}
+{"kind":"raw","ts":1700000010.0,"ev":"SubagentStop","sid":"s1","aid":"m-1","atype":"general-purpose","cwd":"/work/repo/.claude/worktrees/impl-1","extra":{"last_message":"done"}}
+{"kind":"raw","ts":1700000012.0,"ev":"PreToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"mb1","input":{"command":"git rebase main worktree-impl-1"}}
+{"kind":"raw","ts":1700000014.0,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"mb1","input":{"command":"git rebase main worktree-impl-1"},"resp":{"exit_code":0,"stdout_tail":"Successfully rebased","stderr_tail":""},"ok":true,"dur_ms":2000}
+{"kind":"raw","ts":1700000015.0,"ev":"PreToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"mb2","input":{"command":"git merge worktree-impl-1"}}
+{"kind":"raw","ts":1700000016.0,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"mb2","input":{"command":"git merge worktree-impl-1"},"resp":{"exit_code":0,"stdout_tail":"Fast-forward","stderr_tail":""},"ok":true,"dur_ms":1000}
+{"kind":"git","ts":1700000016.0,"repo":"/work/repo","main_branch":"main","main_head":"m1","worktrees":[{"path":"/work/repo","branch":"main","head":"h0","is_main":true},{"path":"/work/repo/.claude/worktrees/impl-1","branch":"worktree-impl-1","head":"h1","is_main":false}],"merged":[{"branch":"worktree-impl-1","commit":"c1","ts":1700000016.0}]}
+{"kind":"git","ts":1700000030.0,"repo":"/work/repo","main_branch":"main","main_head":"m1","worktrees":[{"path":"/work/repo","branch":"main","head":"h0","is_main":true}],"merged":[]}
+{"kind":"raw","ts":1700000031.0,"ev":"SessionEnd","sid":"s1","cwd":"/work/repo","extra":{"reason":"other"}}

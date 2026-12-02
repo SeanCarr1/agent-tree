@@ -1,0 +1,20 @@
+{"kind":"raw","ts":1700000000.0,"ev":"UserPromptSubmit","sid":"s1","cwd":"/work/repo","extra":{"prompt":"Do three things"}}
+{"kind":"raw","ts":1700000001.0,"ev":"PreToolUse","sid":"s1","tool":"Agent","tuid":"A1","input":{"description":"impl one","subagent_type":"general-purpose","isolation":"worktree"}}
+{"kind":"raw","ts":1700000002.0,"ev":"PreToolUse","sid":"s1","tool":"Agent","tuid":"A2","input":{"description":"impl two","subagent_type":"general-purpose","isolation":"worktree"}}
+{"kind":"raw","ts":1700000003.0,"ev":"PreToolUse","sid":"s1","tool":"Agent","tuid":"A3","input":{"description":"impl three","subagent_type":"general-purpose","isolation":"worktree"}}
+{"kind":"raw","ts":1700000004.0,"ev":"SubagentStart","sid":"s1","aid":"x-c","atype":"general-purpose"}
+{"kind":"raw","ts":1700000005.0,"ev":"SubagentStart","sid":"s1","aid":"x-a","atype":"general-purpose"}
+{"kind":"raw","ts":1700000006.0,"ev":"SubagentStart","sid":"s1","aid":"x-b","atype":"general-purpose"}
+{"kind":"raw","ts":1700000007.0,"ev":"PreToolUse","sid":"s1","aid":"x-a","atype":"general-purpose","cwd":"/work/repo","tool":"Read","tuid":"cr0","input":{"file_path":"/work/repo/f0.ts"}}
+{"kind":"raw","ts":1700000008.0,"ev":"PostToolUse","sid":"s1","aid":"x-a","atype":"general-purpose","cwd":"/work/repo","tool":"Read","tuid":"cr0","input":{"file_path":"/work/repo/f0.ts"},"ok":true,"dur_ms":1000.0}
+{"kind":"raw","ts":1700000008.0,"ev":"PreToolUse","sid":"s1","aid":"x-c","atype":"general-purpose","cwd":"/work/repo","tool":"Read","tuid":"cr2","input":{"file_path":"/work/repo/f2.ts"}}
+{"kind":"raw","ts":1700000009.0,"ev":"PreToolUse","sid":"s1","aid":"x-b","atype":"general-purpose","cwd":"/work/repo","tool":"Read","tuid":"cr1","input":{"file_path":"/work/repo/f1.ts"}}
+{"kind":"raw","ts":1700000009.0,"ev":"PostToolUse","sid":"s1","aid":"x-c","atype":"general-purpose","cwd":"/work/repo","tool":"Read","tuid":"cr2","input":{"file_path":"/work/repo/f2.ts"},"ok":true,"dur_ms":1000.0}
+{"kind":"raw","ts":1700000010.0,"ev":"PostToolUse","sid":"s1","aid":"x-b","atype":"general-purpose","cwd":"/work/repo","tool":"Read","tuid":"cr1","input":{"file_path":"/work/repo/f1.ts"},"ok":true,"dur_ms":1000.0}
+{"kind":"raw","ts":1700000020.0,"ev":"SubagentStop","sid":"s1","aid":"x-c","atype":"general-purpose","extra":{"last_message":"done"}}
+{"kind":"raw","ts":1700000021.0,"ev":"SubagentStop","sid":"s1","aid":"x-a","atype":"general-purpose","extra":{"last_message":"done"}}
+{"kind":"raw","ts":1700000022.0,"ev":"SubagentStop","sid":"s1","aid":"x-b","atype":"general-purpose","extra":{"last_message":"done"}}
+{"kind":"raw","ts":1700000022.0,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"Agent","tuid":"A1","input":{"description":"impl one","subagent_type":"general-purpose"},"resp":{"agentId":"x-a","status":"completed","totalTokens":10},"ok":true}
+{"kind":"raw","ts":1700000023.0,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"Agent","tuid":"A2","input":{"description":"impl two","subagent_type":"general-purpose"},"resp":{"agentId":"x-b","status":"completed","totalTokens":10},"ok":true}
+{"kind":"raw","ts":1700000024.0,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"Agent","tuid":"A3","input":{"description":"impl three","subagent_type":"general-purpose"},"resp":{"agentId":"x-c","status":"completed","totalTokens":10},"ok":true}
+{"kind":"raw","ts":1700000030.0,"ev":"Stop","sid":"s1","cwd":"/work/repo"}

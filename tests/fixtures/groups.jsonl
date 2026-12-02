@@ -1,0 +1,14 @@
+{"kind":"raw","ts":1700000001.0,"ev":"PreToolUse","sid":"s1","tool":"Agent","tuid":"G0","input":{"description":"g-0","subagent_type":"general-purpose","isolation":"worktree"}}
+{"kind":"raw","ts":1700000001.5,"ev":"PreToolUse","sid":"s1","tool":"Agent","tuid":"G1","input":{"description":"g-1","subagent_type":"general-purpose","isolation":"worktree"}}
+{"kind":"raw","ts":1700000002.0,"ev":"PreToolUse","sid":"s1","tool":"Agent","tuid":"G2","input":{"description":"g-2","subagent_type":"general-purpose","isolation":"worktree"}}
+{"kind":"raw","ts":1700000002.5,"ev":"PreToolUse","sid":"s1","tool":"Agent","tuid":"G3","input":{"description":"g-3","subagent_type":"general-purpose","isolation":"worktree"}}
+{"kind":"raw","ts":1700000003.0,"ev":"SubagentStart","sid":"s1","aid":"g-0","atype":"general-purpose"}
+{"kind":"raw","ts":1700000005.0,"ev":"SubagentStart","sid":"s1","aid":"g-1","atype":"general-purpose"}
+{"kind":"raw","ts":1700000008.0,"ev":"SubagentStart","sid":"s1","aid":"g-2","atype":"general-purpose"}
+{"kind":"raw","ts":1700000017.0,"ev":"SubagentStart","sid":"s1","aid":"g-3","atype":"general-purpose"}
+{"kind":"raw","ts":1700000030.0,"ev":"PreToolUse","sid":"s1","tool":"Agent","tuid":"G9","input":{"description":"late","subagent_type":"general-purpose","isolation":"worktree"}}
+{"kind":"raw","ts":1700000031.0,"ev":"PreToolUse","sid":"s1","tool":"Agent","tuid":"E0","input":{"description":"ex-0","subagent_type":"Explore","isolation":"worktree"}}
+{"kind":"raw","ts":1700000031.5,"ev":"PreToolUse","sid":"s1","tool":"Agent","tuid":"E1","input":{"description":"ex-1","subagent_type":"Explore","isolation":"worktree"}}
+{"kind":"raw","ts":1700000060.0,"ev":"SubagentStart","sid":"s1","aid":"g-9","atype":"general-purpose"}
+{"kind":"raw","ts":1700000061.0,"ev":"SubagentStart","sid":"s1","aid":"e-0","atype":"Explore"}
+{"kind":"raw","ts":1700000062.0,"ev":"SubagentStart","sid":"s1","aid":"e-1","atype":"Explore"}
