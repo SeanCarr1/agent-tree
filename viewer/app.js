@@ -144,15 +144,18 @@ export class App {
     return null;
   }
   // ---------- view ----------
-  fit() { const s = this.sessionStart || this.now - 10; this.view.v0 = s - 0.5; this.view.v1 = Math.max(this.now, s + 1) + 1; this.follow = false; this.dirty = true; this.syncBtn(); }
-  followMoved() { const w = this.view.v1 - this.view.v0; return Math.abs(this.view.v1 - (this.now + w * 0.03)) > 1e-9; }
-  setFollow(on) { this.follow = on; if (on) { const w = this.view.v1 - this.view.v0; this.view.v1 = this.now + w * 0.03; this.view.v0 = this.view.v1 - w; } this.dirty = true; this.syncBtn(); }
+  // fit(): show the whole session and keep growing with it while live (autoFit), until the user zooms or pans.
+  fit() { this.autoFit = true; this.follow = true; this.applyAutoFit(); this.dirty = true; this.syncBtn(); }
+  applyAutoFit() { const s = this.sessionStart || this.now - 10, e = Math.max(this.now, s + 1); this.view.v0 = s - 0.5; this.view.v1 = e + (e - s) * 0.03 + 0.5; }
+  followMoved() { if (this.autoFit) { const v1 = this.view.v1; this.applyAutoFit(); const moved = v1 !== this.view.v1; return moved; } const w = this.view.v1 - this.view.v0; return Math.abs(this.view.v1 - (this.now + w * 0.03)) > 1e-9; }
+  setFollow(on) { this.autoFit = false; this.follow = on; if (on) { const w = this.view.v1 - this.view.v0; this.view.v1 = this.now + w * 0.03; this.view.v0 = this.view.v1 - w; } this.dirty = true; this.syncBtn(); }
   syncBtn() { const b = document.getElementById('btn-follow'); if (b) b.classList.toggle('on', this.follow); }
   zoom(factor, ax) {
+    this.autoFit = false;
     const { v0, v1 } = this.view, t = this.follow ? v1 : this.tOf(ax), span = Math.min(Math.max((v1 - v0) * factor, 0.05), 86400);
     const fr = this.follow ? 1 : (t - v0) / (v1 - v0); this.view.v0 = t - span * fr; this.view.v1 = this.view.v0 + span; this.dirty = true;
   }
-  pan(dt) { this.view.v0 += dt; this.view.v1 += dt; this.follow = this.view.v1 >= this.now; this.dirty = true; this.syncBtn(); }
+  pan(dt) { this.autoFit = false; this.view.v0 += dt; this.view.v1 += dt; this.follow = this.view.v1 >= this.now; this.dirty = true; this.syncBtn(); }
   // ---------- drawing ----------
   resize() {
     const r = this.cv.getBoundingClientRect(); this.dpr = window.devicePixelRatio || 1;
@@ -162,7 +165,8 @@ export class App {
   draw() {
     const t0 = performance.now(), ctx = this.ctx, W = this.W, H = this.H;
     this.dirty = false;
-    if (this.follow) { const w = this.view.v1 - this.view.v0; this.view.v1 = this.now + w * 0.03; this.view.v0 = this.view.v1 - w; }
+    if (this.autoFit) this.applyAutoFit();
+    else if (this.follow) { const w = this.view.v1 - this.view.v0; this.view.v1 = this.now + w * 0.03; this.view.v0 = this.view.v1 - w; }
     this.X0 = LEFT; this.X1 = W; this.k = (W - LEFT) / (this.view.v1 - this.view.v0);
     this.ensureRecs(); if (this.layoutDirty || this.treeDirty) this.doLayout();
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -344,7 +348,7 @@ export class App {
     cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const [x, y] = pos(e); drag = { x, y, v0: this.view.v0, moved: false }; cv.focus(); });
     cv.addEventListener('pointermove', e => {
       const [x, y] = pos(e);
-      if (drag) { if (Math.abs(x - drag.x) > 4) drag.moved = true; if (drag.moved && drag.x > LEFT) { const dv = (drag.x - x) / this.k; const w = this.view.v1 - this.view.v0; this.view.v0 = drag.v0 + dv; this.view.v1 = this.view.v0 + w; this.follow = this.view.v1 >= this.now; this.dirty = true; this.syncBtn(); } this.showTip(null); return; }
+      if (drag) { if (Math.abs(x - drag.x) > 4) drag.moved = true; if (drag.moved && drag.x > LEFT) { this.autoFit = false; const dv = (drag.x - x) / this.k; const w = this.view.v1 - this.view.v0; this.view.v0 = drag.v0 + dv; this.view.v1 = this.view.v0 + w; this.follow = this.view.v1 >= this.now; this.dirty = true; this.syncBtn(); } this.showTip(null); return; }
       const p = this.hitTest(x, y); const k = p && p.type + p.id; if (k !== this._hk) { this._hk = k; this.emit('hover', p); }
       cv.style.cursor = p ? 'pointer' : 'default'; this.showTip(p, x, y);
     });
@@ -372,13 +376,13 @@ export async function boot() {
   installPanels(app); window.app = app; const pick = document.getElementById('picker');
   if (q.get('fake')) {
     const { createFake } = await import('./dev/fake.js'); const f = createFake({ speed: +q.get('speed') || 2 });
-    pick.innerHTML = '<option>fake-session</option>'; app.connected = true; app.setSnapshot(f.snapshot()); app.setFollow(true); f.deltas(d => app.applyDelta(d)); return app;
+    pick.innerHTML = '<option>fake-session</option>'; app.connected = true; app.setSnapshot(f.snapshot()); f.deltas(d => app.applyDelta(d)); return app;
   }
   let es = null, retry = 1000, cur = null, timer = null;
   const open = id => {
     cur = id; if (es) es.close(); clearTimeout(timer);
     es = new EventSource(`/api/sessions/${encodeURIComponent(id)}/stream`);
-    es.addEventListener('snapshot', e => { retry = 1000; app.connected = true; app.setSnapshot(JSON.parse(e.data)); app.setFollow(!!(app.session && app.session.live)); });
+    es.addEventListener('snapshot', e => { retry = 1000; app.connected = true; app.setSnapshot(JSON.parse(e.data)); });
     es.addEventListener('delta', e => app.applyDelta(JSON.parse(e.data)));
     es.onerror = () => { app.connected = false; app.dirty = true; es.close(); timer = setTimeout(() => open(cur), retry); retry = Math.min(retry * 2, 10000); };
   };
