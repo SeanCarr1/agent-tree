@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>agent-tree perf</title><link rel="stylesheet" href="../style.css"></head>
+<body>
+<header id="hdr"><span class="brand">perf</span><span id="sess-title"></span><span id="counts"></span><span id="live"><i></i><b></b></span>
+<input id="filter"><button id="btn-follow"></button><button id="btn-fit"></button><select id="picker"></select></header>
+<main id="main"><div id="stage"><canvas id="cv"></canvas><div id="tip" hidden></div></div><aside id="rail"><div id="rail-cards"></div></aside></main>
+<script type="module">
+// 100 threads x 500 slices; scripted 3 s zoom/pan; result in window.__perf and document.title.
+window.__AT_NOBOOT = true;
+const { App } = await import('../app.js'); const { bigSnapshot } = await import('./fake.js');
+const app = new App(document.getElementById('cv')); window.app = app;
+app.connected = true; app.setSnapshot(bigSnapshot(100, 500)); app.follow = false;
+const full = { v0: app.view.v0, v1: app.view.v1 };
+window.__runPerf = () => new Promise(res => {
+  app.stats = { frames: 0, ms: 0 }; const start = performance.now(), gaps = []; let prev = start;
+  const step = now => {
+    const p = (now - start) / 3000; if (p >= 1) { const r = { frames: app.stats.frames, avgDrawMs: app.stats.ms / app.stats.frames, avgRafGapMs: gaps.reduce((a, b) => a + b, 0) / gaps.length, slices: app.d.slices.size, threads: app.d.threads.size };
+      window.__perf = r; document.title = 'perf ' + r.avgDrawMs.toFixed(2) + 'ms'; res(r); return; }
+    gaps.push(now - prev); prev = now;
+    const span = (full.v1 - full.v0) * (0.5 - 0.45 * Math.sin(p * Math.PI * 4) * 0.5 - 0.0) , c = full.v0 + (full.v1 - full.v0) * (0.5 + 0.4 * Math.sin(p * Math.PI * 2));
+    app.view.v0 = c - span / 2; app.view.v1 = c + span / 2; app.scrollY = (app.contentH || 0) * 0.5 * (1 + Math.sin(p * 6)) * 0.5; app.dirty = true;
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+});
+if (new URLSearchParams(location.search).get('auto') !== '0') window.__runPerf();
+</script></body></html>

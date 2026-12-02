@@ -1,1 +1,27 @@
-<!-- T6 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-tree</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="hdr">
+  <span class="brand">agent-tree</span>
+  <span id="sess-title" class="sess-title" title=""></span>
+  <span id="counts" class="counts"></span>
+  <span id="live" class="live" role="status"><i></i><b>offline</b></span>
+  <input id="filter" type="search" placeholder="/ filter threads" aria-label="Filter threads" autocomplete="off">
+  <button id="btn-follow" type="button" title="Follow now (f)">follow</button>
+  <button id="btn-fit" type="button" title="Fit session (0)">fit</button>
+  <select id="picker" aria-label="Session"></select>
+</header>
+<main id="main">
+  <div id="stage"><canvas id="cv" tabindex="0" aria-label="Agent thread timeline"></canvas><div id="tip" hidden></div></div>
+  <!-- T7 extension point: right rail. Append cards into #rail-cards. -->
+  <aside id="rail"><div id="rail-cards"></div></aside>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

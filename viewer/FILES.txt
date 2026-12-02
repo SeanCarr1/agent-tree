@@ -1,0 +1,4 @@
+index.html
+app.js
+style.css
+dev/fake.js
