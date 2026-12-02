@@ -8,7 +8,8 @@
 // 100 threads x 500 slices; scripted 3 s zoom/pan; result in window.__perf and document.title.
 window.__AT_NOBOOT = true;
 const { App } = await import('../app.js'); const { bigSnapshot } = await import('./fake.js');
-const app = new App(document.getElementById('cv')); window.app = app;
+const { installPanels } = await import('../panels.js');
+const app = new App(document.getElementById('cv')); installPanels(app); window.app = app;
 app.connected = true; app.setSnapshot(bigSnapshot(100, 500)); app.follow = false;
 const full = { v0: app.view.v0, v1: app.view.v1 };
 window.__runPerf = () => new Promise(res => {

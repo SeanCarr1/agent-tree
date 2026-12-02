@@ -1,4 +1,5 @@
 index.html
 app.js
+panels.js
 style.css
 dev/fake.js

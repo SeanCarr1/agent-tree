@@ -25,6 +25,7 @@
  *    The same 'select' is also dispatched as a DOM CustomEvent on the canvas (detail = payload).
  *    app.select(payload) selects programmatically; app.selected is the current one.
  */
+import { installPanels } from './panels.js';
 export const KIND_COLOR = { read: '#7fb8f0', edit: '#b99be0', bash: '#e0c36a', test: '#e0c36a', search: '#6fc7b8', web: '#8fb3a0', agent: '#f2a65a', other: '#a89a85' };
 export const STATE_COLOR = { running: '#7fb8f0', joining: '#e0c36a', blocked: '#f0a35a', done: '#6e9e7c', failed: '#f08a8a' };
 const C = { bg: '#17130f', panel: '#1f1a14', line: '#3a3128', grid: '#2a231b', text: '#e8dcc8', muted: '#a89a85', main: '#f2a65a', failed: '#f08a8a', ink: '#17130f' };
@@ -368,7 +369,7 @@ export function fmtD(d) { return d < 1 ? Math.round(d * 1000) + ' ms' : d < 60 ?
 // ---------- data source (snapshot + SSE with reconnect, or ?fake=1) ----------
 export async function boot() {
   const q = new URLSearchParams(location.search), app = new App(document.getElementById('cv'));
-  window.app = app; const pick = document.getElementById('picker');
+  installPanels(app); window.app = app; const pick = document.getElementById('picker');
   if (q.get('fake')) {
     const { createFake } = await import('./dev/fake.js'); const f = createFake({ speed: +q.get('speed') || 2 });
     pick.innerHTML = '<option>fake-session</option>'; app.connected = true; app.setSnapshot(f.snapshot()); app.setFollow(true); f.deltas(d => app.applyDelta(d)); return app;
