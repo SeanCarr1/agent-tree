@@ -2,14 +2,12 @@ name: Release
 on:
   push:
     tags: ['v*']
-  release:
-    types: [published]
+  # Rebuild and upload to an existing release: Actions → Release → Run workflow.
   workflow_dispatch:
-
-# A release published from the GitHub website also creates its tag; let only one run finish.
-concurrency:
-  group: release-${{ github.ref_name }}
-  cancel-in-progress: true
+    inputs:
+      tag:
+        description: Release tag to upload to (e.g. v0.1.0)
+        required: true
 
 permissions:
   contents: write
@@ -22,8 +20,8 @@ jobs:
         include:
           - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, ext: tar.gz }
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, ext: tar.gz }
-          - { os: macos-14, target: aarch64-apple-darwin, ext: tar.gz }
-          - { os: macos-14, target: x86_64-apple-darwin, ext: tar.gz }
+          - { os: macos-latest, target: aarch64-apple-darwin, ext: tar.gz }
+          - { os: macos-latest, target: x86_64-apple-darwin, ext: tar.gz }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, ext: zip }
     runs-on: ${{ matrix.os }}
     steps:
@@ -70,5 +68,6 @@ jobs:
           path: dist
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
           files: dist/*
           generate_release_notes: true
