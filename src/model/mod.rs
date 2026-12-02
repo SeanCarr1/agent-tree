@@ -1,4 +1,4 @@
-//! Event-folding state model. Ticket T2. See SPEC.md §3.
+//! Event-folding state model. Ticket T2. See docs/SPEC.md §3.
 //!
 //! `Model` owns one `Session` per session id. Git observations are remembered per repo and
 //! applied to every session whose cwd is inside that repo (also to sessions that appear later).

@@ -1,9 +1,9 @@
-//! Model inputs. Owned by the orchestrator: change only with a SPEC.md update.
+//! Model inputs. Owned by the orchestrator: change only with a docs/SPEC.md update.
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::PathBuf;
 
-/// One line of events.jsonl, written by `agent-tree hook`. See SPEC.md §2.
+/// One line of events.jsonl, written by `agent-tree hook`. See docs/SPEC.md §2.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct RawEvent {
     /// Unix seconds (f64, ms precision) when the hook process ran.
@@ -26,10 +26,10 @@ pub struct RawEvent {
     /// tool_use_id.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tuid: Option<String>,
-    /// Compacted tool_input (SPEC.md §2.2).
+    /// Compacted tool_input (docs/SPEC.md §2.2).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub input: Option<Value>,
-    /// Compacted tool_response (SPEC.md §2.2).
+    /// Compacted tool_response (docs/SPEC.md §2.2).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resp: Option<Value>,
     /// duration_ms (PostToolUse).
@@ -60,7 +60,7 @@ pub struct MergedBranch {
     pub ts: f64,
 }
 
-/// Emitted by git::GitWatcher::poll when anything changed. See SPEC.md §4.
+/// Emitted by git::GitWatcher::poll when anything changed. See docs/SPEC.md §4.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct GitObservation {
     pub ts: f64,

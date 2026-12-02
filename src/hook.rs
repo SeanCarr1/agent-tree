@@ -1,4 +1,4 @@
-//! `agent-tree hook`. Ticket T1. See SPEC.md §2.
+//! `agent-tree hook`. Ticket T1. See docs/SPEC.md §2.
 use crate::event::{RawEvent, now_secs};
 use serde_json::{Map, Value, json};
 use std::fs::OpenOptions;

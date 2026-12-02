@@ -1,4 +1,4 @@
-//! Synthetic swarm sessions. Ticket T4. See SPEC.md §5.
+//! Synthetic swarm sessions. Ticket T4. See docs/SPEC.md §5.
 use crate::event::{GitObservation, Input, MergedBranch, RawEvent, WorktreeInfo};
 use serde_json::{Value, json};
 use std::collections::HashMap;

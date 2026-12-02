@@ -1,4 +1,4 @@
-//! Server → viewer JSON. Owned by the orchestrator: change only with a SPEC.md update.
+//! Server → viewer JSON. Owned by the orchestrator: change only with a docs/SPEC.md update.
 //! All times are unix seconds (f64). All ids are strings, stable for the life of a session.
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

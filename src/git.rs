@@ -1,4 +1,4 @@
-//! Git watcher. Ticket T3. See SPEC.md §4.
+//! Git watcher. Ticket T3. See docs/SPEC.md §4.
 use crate::event::{GitObservation, MergedBranch, WorktreeInfo};
 use std::cell::Cell;
 use std::collections::HashMap;

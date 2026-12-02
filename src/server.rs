@@ -1,4 +1,4 @@
-//! `agent-tree serve`. Ticket T5. See SPEC.md §6.
+//! `agent-tree serve`. Ticket T5. See docs/SPEC.md §6.
 //!
 //! One actor task owns the `Model`. Everything else (log tailer, pacer, git poller, HTTP handlers)
 //! talks to it through an mpsc channel, so the model needs no locks.

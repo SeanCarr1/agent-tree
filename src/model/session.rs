@@ -1,4 +1,4 @@
-//! Per-session folding state. See SPEC.md §3.
+//! Per-session folding state. See docs/SPEC.md §3.
 use super::util::*;
 use crate::event::{GitObservation, RawEvent};
 use crate::protocol::*;

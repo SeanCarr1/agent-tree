@@ -1,4 +1,4 @@
-//! `agent-tree install|uninstall`. Ticket T1. See SPEC.md §2.4.
+//! `agent-tree install|uninstall`. Ticket T1. See docs/SPEC.md §2.4.
 use anyhow::{Context, bail};
 use serde_json::{Map, Value, json};
 use std::path::{Path, PathBuf};
