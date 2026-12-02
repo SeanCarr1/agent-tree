@@ -1,0 +1,12 @@
+{"kind":"raw","ts":1700000001.0,"ev":"PreToolUse","sid":"s1","tool":"Agent","tuid":"N1","input":{"description":"outer","subagent_type":"general-purpose","isolation":"worktree"}}
+{"kind":"raw","ts":1700000002.0,"ev":"SubagentStart","sid":"s1","aid":"n-out","atype":"general-purpose"}
+{"kind":"raw","ts":1700000003.0,"ev":"PreToolUse","sid":"s1","tool":"Agent","tuid":"N2","input":{"description":"scan-x","subagent_type":"Explore","isolation":"worktree"}}
+{"kind":"raw","ts":1700000004.0,"ev":"PreToolUse","sid":"s1","aid":"n-out","atype":"general-purpose","tool":"Agent","tuid":"N3","input":{"description":"scan-y","subagent_type":"Explore","isolation":"worktree"}}
+{"kind":"raw","ts":1700000005.0,"ev":"SubagentStart","sid":"s1","aid":"n-in","atype":"Explore"}
+{"kind":"raw","ts":1700000006.0,"ev":"PreToolUse","sid":"s1","aid":"n-in","atype":"Explore","tool":"Read","tuid":"nr1","input":{"file_path":"/work/repo/a"}}
+{"kind":"raw","ts":1700000007.0,"ev":"PostToolUse","sid":"s1","aid":"n-in","atype":"Explore","tool":"Read","tuid":"nr1","input":{"file_path":"/work/repo/a"},"ok":true,"dur_ms":1000}
+{"kind":"raw","ts":1700000008.0,"ev":"SubagentStop","sid":"s1","aid":"n-in","atype":"Explore","extra":{"last_message":"done"}}
+{"kind":"raw","ts":1700000009.0,"ev":"PostToolUse","sid":"s1","tool":"Agent","tuid":"N3","aid":"n-out","atype":"general-purpose","input":{"description":"scan-y","subagent_type":"Explore"},"resp":{"agentId":"n-in","status":"completed"},"ok":true}
+{"kind":"raw","ts":1700000010.0,"ev":"SubagentStop","sid":"s1","aid":"n-out","atype":"general-purpose","extra":{"last_message":"done"}}
+{"kind":"raw","ts":1700000011.0,"ev":"PostToolUse","sid":"s1","tool":"Agent","tuid":"N2","input":{"description":"scan-x","subagent_type":"Explore"},"resp":{"agentId":"n-in","status":"completed"},"ok":true}
+{"kind":"raw","ts":1700000012.0,"ev":"PostToolUse","sid":"s1","tool":"Agent","tuid":"N1","input":{"description":"outer","subagent_type":"general-purpose"},"resp":{"agentId":"n-out","status":"completed"},"ok":true}

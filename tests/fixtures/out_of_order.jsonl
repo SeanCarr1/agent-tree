@@ -1,0 +1,11 @@
+{"kind":"raw","ts":1700000000.0,"ev":"UserPromptSubmit","sid":"s1","cwd":"/work/repo","extra":{"prompt":"ooo"}}
+{"kind":"raw","ts":1700000005.0,"ev":"PostToolUse","sid":"s1","tool":"Read","tuid":"o1","cwd":"/work/repo","input":{"file_path":"/work/repo/a.ts"},"resp":{"type":"text"},"ok":true,"dur_ms":2000}
+{"kind":"raw","ts":1700000003.0,"ev":"PreToolUse","sid":"s1","tool":"Read","tuid":"o1","cwd":"/work/repo","input":{"file_path":"/work/repo/a.ts"}}
+{"kind":"raw","ts":1700000010.0,"ev":"PostToolUse","sid":"s1","tool":"Grep","tuid":"o2","cwd":"/work/repo","input":{"pattern":"foo"},"ok":true,"dur_ms":1500}
+{"kind":"raw","ts":1700000012.0,"ev":"PreToolUse","sid":"s1","tool":"Read","tuid":"o3","aid":"late-1","atype":"Explore","cwd":"/work/repo","input":{"file_path":"/work/repo/b.ts"}}
+{"kind":"raw","ts":1700000011.0,"ev":"PreToolUse","sid":"s1","tool":"Agent","tuid":"OA","cwd":"/work/repo","input":{"description":"explorer","subagent_type":"Explore"}}
+{"kind":"raw","ts":1700000011.5,"ev":"SubagentStart","sid":"s1","aid":"late-1","atype":"Explore"}
+{"kind":"raw","ts":1700000013.0,"ev":"PostToolUse","sid":"s1","tool":"Read","tuid":"o3","aid":"late-1","atype":"Explore","cwd":"/work/repo","input":{"file_path":"/work/repo/b.ts"},"ok":true}
+{"kind":"raw","ts":1700000014.0,"ev":"SubagentStop","sid":"s1","aid":"late-1","atype":"Explore"}
+{"kind":"raw","ts":1700000015.0,"ev":"PreToolUse","sid":"s1","tool":"Bash","cwd":"/work/repo","input":{"command":"echo hi"}}
+{"kind":"raw","ts":1700000016.0,"ev":"PostToolUse","sid":"s1","tool":"Bash","cwd":"/work/repo","input":{"command":"echo hi"},"resp":{"exit_code":0},"ok":true}

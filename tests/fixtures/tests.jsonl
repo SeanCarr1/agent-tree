@@ -1,0 +1,12 @@
+{"kind":"raw","ts":1700000000.0,"ev":"UserPromptSubmit","sid":"s1","cwd":"/work/repo","extra":{"prompt":"tests"}}
+{"kind":"raw","ts":1700000001.0,"ev":"PreToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"t1","input":{"command":"npm test"}}
+{"kind":"raw","ts":1700000004.0,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"t1","input":{"command":"npm test"},"resp":{"exit_code":1,"stdout_tail":"Tests: 2 failed, 41 passed","stderr_tail":""},"ok":false,"dur_ms":3000}
+{"kind":"raw","ts":1700000005.0,"ev":"PreToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"t2","input":{"command":"cargo test"}}
+{"kind":"raw","ts":1700000008.0,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"t2","input":{"command":"cargo test"},"resp":{"exit_code":0,"stdout_tail":"test result: ok. 43 passed; 0 failed","stderr_tail":""},"ok":true,"dur_ms":3000}
+{"kind":"raw","ts":1700000009.0,"ev":"PreToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"t3","input":{"command":"pytest -x tests/"}}
+{"kind":"raw","ts":1700000011.0,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"t3","input":{"command":"pytest -x tests/"},"resp":{"exit_code":0,"stdout_tail":"no summary here","stderr_tail":""},"ok":true,"dur_ms":2000}
+{"kind":"raw","ts":1700000012.0,"ev":"PreToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"t4","input":{"command":"npm run test -- --watch=false xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}}
+{"kind":"raw","ts":1700000013.0,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"t4","input":{"command":"npm run test -- --watch=false xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},"resp":{"exit_code":0,"stdout_tail":"7 passing","stderr_tail":""},"ok":true,"dur_ms":1000}
+{"kind":"raw","ts":1700000014.0,"ev":"PreToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"t5","input":{"command":"cat tests.txt"}}
+{"kind":"raw","ts":1700000015.0,"ev":"PostToolUse","sid":"s1","cwd":"/work/repo","tool":"Bash","tuid":"t5","input":{"command":"cat tests.txt"},"resp":{"exit_code":0,"stdout_tail":"","stderr_tail":""},"ok":true,"dur_ms":1000}
+{"kind":"raw","ts":1700000016.0,"ev":"PreToolUse","sid":"s1","tool":"Bash","tuid":"t6","cwd":"/work/repo","input":{"command":"yarn test"}}
