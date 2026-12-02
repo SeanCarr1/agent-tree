@@ -73,10 +73,7 @@ enum Cmd {
 }
 
 fn settings_path(p: Option<PathBuf>) -> PathBuf {
-    p.unwrap_or_else(|| {
-        PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| ".".into()))
-            .join(".claude/settings.json")
-    })
+    p.unwrap_or_else(|| event::home_dir().join(".claude/settings.json"))
 }
 
 fn main() -> anyhow::Result<()> {

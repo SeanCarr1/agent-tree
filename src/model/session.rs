@@ -7,6 +7,16 @@ use std::collections::HashMap;
 
 const GROUP_GAP: f64 = 10.0;
 const LIVE_WINDOW: f64 = 600.0;
+/// Demo/replay: a session whose last event was a `Stop` is finished after this much quiet.
+const STOP_IDLE: f64 = 60.0;
+
+/// The clock `SessionInfo.live` is judged against. `None` in `Model` means model time.
+#[derive(Clone, Copy, Debug)]
+pub struct Clock {
+    pub now: f64,
+    /// Paced (demo/replay) mode: a trailing `Stop` followed by silence ends liveness.
+    pub paced: bool,
+}
 
 /// Dirty set over a Vec index space: O(1) mark, sorted drain.
 #[derive(Default)]
@@ -76,6 +86,7 @@ pub struct Session {
     cwd: Option<String>,
     pub(super) repo: Option<String>,
     ended: bool,
+    last_was_stop: bool,
     threads: Vec<ThreadRec>,
     by_aid: HashMap<String, usize>,
     slices: Vec<Slice>,
@@ -819,6 +830,7 @@ impl Session {
     pub fn ingest(&mut self, e: &RawEvent) {
         self.started = self.started.min(e.ts);
         self.last = self.last.max(e.ts);
+        self.last_was_stop = e.ev == "Stop";
         if self.cwd.is_none() {
             self.cwd = e.cwd.clone();
         }
@@ -917,7 +929,11 @@ impl Session {
         }
     }
 
-    fn info(&self, now: f64) -> SessionInfo {
+    fn info(&self, now: f64, clock: Option<Clock>) -> SessionInfo {
+        let live_now = clock.map_or(now, |c| c.now);
+        let stop_idle = clock.is_some_and(|c| c.paced) && self.last_was_stop;
+        let idle = live_now - self.last;
+        let live = !self.ended && idle <= LIVE_WINDOW && !(stop_idle && idle > STOP_IDLE);
         SessionInfo {
             id: self.id.clone(),
             cwd: self.cwd.clone(),
@@ -925,12 +941,12 @@ impl Session {
             started: self.started,
             last: self.last,
             title: self.title.clone(),
-            live: !self.ended && now - self.last <= LIVE_WINDOW,
+            live,
         }
     }
 
-    pub fn session_info(&self, now: f64) -> SessionInfo {
-        self.info(now)
+    pub fn session_info(&self, now: f64, clock: Option<Clock>) -> SessionInfo {
+        self.info(now, clock)
     }
 
     fn file_out(&self, f: usize) -> FileContention {
@@ -957,9 +973,9 @@ impl Session {
         t
     }
 
-    pub fn snapshot(&self, now: f64) -> Snapshot {
+    pub fn snapshot(&self, now: f64, clock: Option<Clock>) -> Snapshot {
         Snapshot {
-            session: Some(self.info(now)),
+            session: Some(self.info(now, clock)),
             now,
             threads: (0..self.threads.len())
                 .map(|i| self.thread_out(i))
@@ -977,7 +993,7 @@ impl Session {
         }
     }
 
-    pub fn take_delta(&mut self, now: f64) -> Option<Delta> {
+    pub fn take_delta(&mut self, now: f64, clock: Option<Clock>) -> Option<Delta> {
         for i in 0..self.threads.len() {
             let s = self.compute_state(i);
             if s != self.threads[i].t.state {
@@ -985,7 +1001,7 @@ impl Session {
                 self.d_threads.mark(i);
             }
         }
-        let info = self.info(now);
+        let info = self.info(now, clock);
         let session = (self.last_info.as_ref() != Some(&info)).then(|| info.clone());
         let d = Delta {
             seq: self.delta_seq + 1,

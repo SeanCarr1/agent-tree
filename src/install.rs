@@ -23,12 +23,13 @@ fn is_ours(cmd: &str) -> bool {
     let bin = bin.trim().trim_matches(|c| c == '"' || c == '\'');
     Path::new(bin)
         .file_name()
-        .is_some_and(|n| n == "agent-tree")
+        .is_some_and(|n| n == "agent-tree" || n == "agent-tree.exe")
 }
 
 fn hook_command(binary: &Path) -> String {
     let b = binary.to_string_lossy();
-    if b.contains(char::is_whitespace) {
+    // On Windows always quote: Claude Code runs hooks through a shell where bare `\` is an escape.
+    if cfg!(windows) || b.contains(char::is_whitespace) {
         format!("\"{b}\" hook")
     } else {
         format!("{b} hook")
