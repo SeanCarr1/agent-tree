@@ -2,6 +2,7 @@
  * utilization strip, right-rail cards (NOW, DETAILS, FORK/JOIN, LOCK CONTENTION, TESTS, SCHEDULER, LEGEND).
  * installPanels(app) registers everything through T6's extension points (see app.js header). */
 const C = { grid: '#2a231b', line: '#3a3128', text: '#e8dcc8', muted: '#a89a85', main: '#f2a65a', done: '#6e9e7c', failed: '#f08a8a', blocked: '#f0a35a', running: '#7fb8f0', joining: '#e0c36a', ink: '#17130f', panel: '#1f1a14', rebase: '#b99be0' };
+const MAX_MROWS = 6;
 const HDR = 20, MROW = 15, FROW = 14, UTIL_H = 80;
 const REBASE_SPAN = 3, REBASE_CONFLICT_SPAN = 8; // s; rebase_t is a point event, so its bar length is a display convention
 
@@ -42,7 +43,7 @@ function buildDerived(app) {
   D.join0 = union((kids.get('T0') || []).map(v => v.slice()));
   // mutex schedules: serial lock: later holders wait for the previous release
   for (const f of [...app.d.files.values()].sort((a, b) => (a.holders[0]?.from ?? 0) - (b.holders[0]?.from ?? 0))) {
-    const hs = [...f.holders].sort((a, b) => a.from - b.from), segs = []; let rel = -Infinity, prevIdx = -1;
+    const hs = [...f.holders].sort((a, b) => (a.to ?? Infinity) - (b.to ?? Infinity) || a.from - b.from), segs = []; let rel = -Infinity, prevIdx = -1;
     hs.forEach((h, i) => {
       const acq = Math.max(h.from, rel), end = h.to ?? now;
       if (acq > h.from) segs.push({ k: 'wait', i, thread: h.thread, a: h.from, b: Math.min(acq, now) });
@@ -50,22 +51,28 @@ function buildDerived(app) {
       rel = h.to ?? Infinity; prevIdx = i;
     });
     D.mutex.push({ f, hs, segs, h: HDR - 6 + hs.length * FROW });
-    // blocked intervals: holders of a conflicted file from the moment a second holder appeared until merge
-    if (f.conflict && hs.length > 1) for (const h of hs) { let a = D.blocked.get(h.thread); if (!a) D.blocked.set(h.thread, a = []); a.push([hs[1].from, h.to ?? now]); }
+    // blocked intervals: only the waiting segments of the lock schedule above
+    for (const sg of segs) if (sg.k === 'wait' && sg.b > sg.a) { let a = D.blocked.get(sg.thread); if (!a) D.blocked.set(sg.thread, a = []); a.push([sg.a, sg.b]); }
   }
   const used = new Set();
   D.merges = [...app.d.merges.values()].filter(m => m.queued_t != null).sort((a, b) => (a.merged_t ?? Infinity) - (b.merged_t ?? Infinity) || a.queued_t - b.queued_t)
     .map(m => ({ m, st: mergeStages(app, m, used) })).sort((a, b) => a.m.queued_t - b.m.queued_t);
-  // utilization: per-thread priority state (blocked > running > joining) swept into a global step function
+  // pack merges into rows greedily by start; cap at MAX_MROWS (overflow draws into the last row)
+  { const ends = [], gap = Math.max(.5, (now - app.sessionStart) * .01);
+    for (const e of D.merges) {
+      e.a = Math.min(e.m.queued_t, ...(e.st || []).map(s => s.a)); e.b = Math.max(e.m.merged_t ?? now, ...(e.st || []).map(s => s.b));
+      let r = ends.findIndex(x => x + gap <= e.a); if (r < 0) r = ends.length < MAX_MROWS ? ends.length : MAX_MROWS - 1; if (r === ends.length) ends.push(-Infinity);
+      ends[r] = Math.max(ends[r], e.b); e.row = r;
+    }
+    D.mrows = ends.length; }
+  // utilization: a thread counts from start to end: blocked (lock wait) > joining (unfinished children) > running swept into a global step function
   const gt = [], gc = [], gd = [];
   for (const th of app.d.threads.values()) {
-    const run = [], rec = app.rec.get(th.id);
-    if (rec) for (const s of rec.items) if (s.kind !== 'agent') run.push([s.start, s.end ?? now]);
-    const lists = [union(run), union((kids.get(th.id) || []).map(v => v.slice())), union((D.blocked.get(th.id) || []).map(v => v.slice()))], ev = [];
+    const lists = [[[th.start, th.end ?? now]], union((kids.get(th.id) || []).map(v => v.slice())), union((D.blocked.get(th.id) || []).map(v => v.slice()))], ev = [];
     lists.forEach((l, w) => { for (const v of l) { ev.push([v[0], w, 1]); ev.push([v[1], w, -1]); } });
     ev.sort((a, b) => a[0] - b[0]); const cnt = [0, 0, 0]; let cur = -1;
     for (const e of ev) {
-      cnt[e[1]] += e[2]; const ns = cnt[2] > 0 ? 2 : cnt[0] > 0 ? 0 : cnt[1] > 0 ? 1 : -1;
+      cnt[e[1]] += e[2]; const ns = cnt[0] <= 0 ? -1 : cnt[2] > 0 ? 2 : cnt[1] > 0 ? 1 : 0;
       if (ns !== cur) { if (cur >= 0) { gt.push(e[0]); gc.push(cur); gd.push(-1); } if (ns >= 0) { gt.push(e[0]); gc.push(ns); gd.push(1); } cur = ns; }
     }
   }
@@ -88,7 +95,7 @@ export function installPanels(app) {
   app.panelDerived = derived;
   app.on('data', () => { ver++; schedule(); app.requestDraw(); });
   // ---------- MERGE BUS ----------
-  const mergeH = () => { const d = derived(); return d.merges.length ? HDR + d.merges.length * MROW + 4 : 0; };
+  const mergeH = () => { const d = derived(); return d.merges.length ? HDR + d.mrows * MROW + 4 : 0; };
   const label = (ctx, y, h, title, sub) => {
     ctx.fillStyle = C.main; ctx.font = 'bold 10px ui-monospace, monospace'; ctx.fillText(title, 12, y + HDR / 2); ctx.font = '10px ui-monospace, monospace';
     ctx.fillStyle = C.muted; ctx.textAlign = 'right'; ctx.fillText(sub, app.LEFT - 8, y + HDR / 2); ctx.textAlign = 'left';
@@ -103,26 +110,31 @@ export function installPanels(app) {
   app.addLane({
     id: 'merge-bus', order: 150, height: mergeH,
     drawLabel(a, ctx, y, h) {
-      label(ctx, y, h, 'MERGE BUS', derived().merges.filter(x => x.m.merged_t == null).length + ' queued');
-      derived().merges.forEach(({ m }, i) => { const sel = a.selected && a.selected.id === m.id; ctx.fillStyle = sel ? '#fff' : C.text; const n = Math.floor((a.LEFT - 24) / a.charW); const b = m.branch.replace(/^agent\//, ''); ctx.fillText((m.thread ? m.thread + ' ' : '') + (b.length > n - 4 ? b.slice(0, n - 5) + '…' : b), 14, y + HDR + i * MROW + MROW / 2); });
+      const ms = derived().merges, q = ms.filter(x => x.m.merged_t == null).length;
+      ctx.fillStyle = C.main; ctx.font = 'bold 10px ui-monospace, monospace'; ctx.fillText('MERGE BUS', 12, y + HDR / 2); ctx.font = '10px ui-monospace, monospace';
+      ctx.fillStyle = C.muted; ctx.fillText((ms.length - q) + ' merged · ' + q + ' queued', 12, y + HDR + 8); ctx.fillStyle = C.line; ctx.fillRect(0, y + h - 1, a.LEFT, 1);
     },
     draw(a, ctx, y, h) {
       band(ctx, y, h); const d = derived();
-      d.merges.forEach(({ m, st }, i) => {
-        const ry = y + HDR + i * MROW, bh = MROW - 4, yb = ry + 2, yc = ry + MROW / 2;
-        if (a.selected && a.selected.id === m.id) { ctx.fillStyle = 'rgba(232,220,200,.07)'; ctx.fillRect(a.X0, ry, a.X1 - a.X0, MROW); }
+      d.merges.forEach(({ m, st, row, a: ea, b: eb }) => {
+        const ry = y + HDR + row * MROW, bh = MROW - 4, yb = ry + 2, yc = ry + MROW / 2, sel = a.selected && a.selected.id === m.id;
+        if (sel) { ctx.fillStyle = 'rgba(232,220,200,.12)'; const x0 = Math.max(a.xOf(ea) - 3, a.X0), x1 = Math.min(a.xOf(eb) + 7, a.X1); if (x1 > x0) ctx.fillRect(x0, ry, x1 - x0, MROW); }
+        const short = m.branch.replace(/^(agent\/)?worktree-/, '').replace(/^agent\//, ''), widest = (st || []).reduce((w, s) => !w || s.b - s.a > w.b - w.a ? s : w, null);
         for (const s of st || []) {
           const col = s.k === 'queued' ? C.muted : s.k === 'rebase' ? (s.conflict ? C.blocked : C.rebase) : s.ok === false ? C.failed : C.joining;
           const r = bar(ctx, s.a, s.b, yb, bh, col, s.k === 'queued' ? .45 : .9);
           if (r) { if (s.k === 'rebase' && s.conflict) { ctx.fillStyle = hatch(ctx, '#17130f'); ctx.globalAlpha = .35; ctx.fillRect(r[0], yb, r[1] - r[0], bh); ctx.globalAlpha = 1; }
-            txt(ctx, s.k === 'queued' ? 'queued' : s.k === 'rebase' ? (s.conflict ? 'rebase ⚠ conflict' : 'rebase') : 'test' + (s.ok === false ? ' ✗' : s.ok ? ' ✓' : ''), r[0], r[1], yc + .5, C.ink); }
+            if (s === widest && r[1] - r[0] - 6 >= short.length * a.charW) { ctx.fillStyle = C.ink; ctx.fillText(short, r[0] + 3, yc + .5); }
+            else txt(ctx, s.k === 'queued' ? 'queued' : s.k === 'rebase' ? (s.conflict ? 'rebase ⚠ conflict' : 'rebase') : 'test' + (s.ok === false ? ' ✗' : s.ok ? ' ✓' : ''), r[0], r[1], yc + .5, C.ink); }
         }
         if (m.merged_t != null) { const x = a.xOf(m.merged_t); ctx.fillStyle = C.done; ctx.beginPath(); ctx.moveTo(x, yc - 6); ctx.lineTo(x + 5, yc); ctx.lineTo(x, yc + 6); ctx.lineTo(x - 5, yc); ctx.fill(); }
         else if (m.conflict) { ctx.fillStyle = C.blocked; ctx.fillText('⚠', Math.min(a.xOf(a.now) + 4, a.X1 - 12), yc); }
       });
     },
     hit(a, x, y, rel) {
-      const i = Math.floor((rel - HDR) / MROW), e = derived().merges[i]; if (!e) return null; const m = e.m;
+      if (x < a.LEFT) return null;
+      const i = Math.floor((rel - HDR) / MROW), tt = a.tOf(x), pad = 6 / Math.max(1e-9, a.xOf(1) - a.xOf(0));
+      const e = derived().merges.find(q => q.row === i && tt >= q.a - pad && tt <= q.b + pad); if (!e) return null; const m = e.m;
       const stg = x > a.LEFT ? (e.st || []).find(s => { const t = a.tOf(x); return t >= s.a && t <= s.b; }) : null;
       return { type: 'merge', id: m.id, item: m, tip: `${m.branch}${m.thread ? ' · ' + m.thread : ''}\n${m.merged_t != null ? 'merged +' + clock(m.merged_t - a.sessionStart) : 'waiting in queue'}${m.conflict ? '\nCONFLICT' : ''}${stg ? '\nstage: ' + stg.k + (stg.k === 'test' ? (stg.ok === false ? ' (failed)' : stg.ok ? ' (passed)' : ' (running)') : '') + ' · ' + fmtD(stg.b - stg.a) : ''}` };
     }
