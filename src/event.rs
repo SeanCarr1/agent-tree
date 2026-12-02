@@ -76,6 +76,7 @@ pub struct GitObservation {
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
+#[allow(clippy::large_enum_variant)]
 pub enum Input {
     Raw(RawEvent),
     Git(GitObservation),
