@@ -2,6 +2,14 @@ name: Release
 on:
   push:
     tags: ['v*']
+  release:
+    types: [published]
+  workflow_dispatch:
+
+# A release published from the GitHub website also creates its tag; let only one run finish.
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
