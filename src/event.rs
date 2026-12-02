@@ -96,8 +96,15 @@ pub fn default_log_path() -> PathBuf {
     if let Ok(p) = std::env::var("AGENT_TREE_LOG") {
         return PathBuf::from(p);
     }
-    let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-    PathBuf::from(home).join(".claude/agent-tree/events.jsonl")
+    home_dir().join(".claude/agent-tree/events.jsonl")
+}
+
+/// $HOME, or %USERPROFILE% on Windows, else the current directory.
+pub fn home_dir() -> PathBuf {
+    let var = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
+    std::env::var_os(var)
+        .or_else(|| std::env::var_os("HOME"))
+        .map_or_else(|| PathBuf::from("."), PathBuf::from)
 }
 
 pub fn now_secs() -> f64 {

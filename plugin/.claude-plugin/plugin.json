@@ -1,0 +1,5 @@
+{
+  "name": "agent-tree",
+  "description": "Live thread/profiler view of Claude Code agents, subagents, worktrees and merges.",
+  "version": "0.1.0"
+}

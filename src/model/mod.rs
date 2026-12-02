@@ -7,6 +7,7 @@ mod util;
 
 use crate::event::{GitObservation, Input};
 use crate::protocol::{Delta, SessionInfo, Snapshot};
+pub use session::Clock;
 use session::Session;
 use std::collections::HashMap;
 
@@ -16,6 +17,14 @@ pub struct Model {
     repos: HashMap<String, Vec<GitObservation>>,
     /// Max timestamp seen across all inputs.
     now: f64,
+    /// Wall (or paced) clock for liveness; None = model time.
+    clock: Option<Clock>,
+}
+
+impl Model {
+    pub fn set_clock(&mut self, c: Option<Clock>) {
+        self.clock = c;
+    }
 }
 
 fn inside(path: &str, root: &str) -> bool {
@@ -77,20 +86,20 @@ impl Model {
         let mut v: Vec<SessionInfo> = self
             .sessions
             .values()
-            .map(|s| s.session_info(self.now))
+            .map(|s| s.session_info(self.now, self.clock))
             .collect();
         v.sort_by(|a, b| b.last.total_cmp(&a.last).then_with(|| a.id.cmp(&b.id)));
         v
     }
 
     pub fn snapshot(&self, sid: &str) -> Option<Snapshot> {
-        Some(self.sessions.get(sid)?.snapshot(self.now))
+        Some(self.sessions.get(sid)?.snapshot(self.now, self.clock))
     }
 
     /// Entities of this session changed since the previous call (or since creation).
     /// None for an unknown session, or when nothing (not even `now`) changed.
     pub fn take_delta(&mut self, sid: &str) -> Option<Delta> {
-        let now = self.now;
-        self.sessions.get_mut(sid)?.take_delta(now)
+        let (now, clock) = (self.now, self.clock);
+        self.sessions.get_mut(sid)?.take_delta(now, clock)
     }
 }

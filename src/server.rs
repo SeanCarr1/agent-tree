@@ -4,7 +4,7 @@
 //! talks to it through an mpsc channel, so the model needs no locks.
 use crate::event::{GitObservation, Input, RawEvent, now_secs};
 use crate::git::{GitWatcher, find_repo_root};
-use crate::model::Model;
+use crate::model::{Clock, Model};
 use crate::protocol::{SessionInfo, Snapshot};
 use crate::sim::{self, SimConfig};
 use axum::Router;
@@ -96,11 +96,22 @@ fn broadcast_delta(model: &mut Model, sid: &str, tx: &DeltaTx) {
     }
 }
 
-async fn actor(mut rx: mpsc::Receiver<Msg>) {
+async fn actor(mut rx: mpsc::Receiver<Msg>, paced: Option<f64>) {
+    let start_wall = now_secs();
+    let start = tokio::time::Instant::now();
     let mut model = Model::new();
     let mut subs: HashMap<String, DeltaTx> = HashMap::new();
     let mut tick = tokio::time::interval(Duration::from_millis(100));
     loop {
+        // Liveness runs on the wall clock; in demo/replay on the paced clock.
+        let (now, is_paced) = match paced {
+            Some(sp) => (start_wall + start.elapsed().as_secs_f64() * sp, true),
+            None => (now_secs(), false),
+        };
+        model.set_clock(Some(Clock {
+            now,
+            paced: is_paced,
+        }));
         tokio::select! {
             _ = tick.tick() => {
                 subs.retain(|_, tx| tx.receiver_count() > 0);
@@ -385,7 +396,12 @@ pub async fn serve_with(
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", opts.port)).await?;
     let addr = listener.local_addr()?;
     let (tx, rx) = mpsc::channel(4096);
-    tokio::spawn(actor(rx));
+    let paced = (opts.replay.is_some() || opts.demo.is_some()).then_some(if opts.speed > 0.0 {
+        opts.speed
+    } else {
+        1.0
+    });
+    tokio::spawn(actor(rx, paced));
 
     if let Some(file) = &opts.replay {
         let text = std::fs::read_to_string(file)?;
