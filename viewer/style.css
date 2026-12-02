@@ -22,3 +22,30 @@ input{width:150px}
 #rail{width:300px;flex:none;border-left:1px solid var(--line);background:var(--panel);overflow:auto}
 #rail-cards{padding:8px;display:flex;flex-direction:column;gap:8px}
 @media(max-width:800px){#rail{display:none}}
+/* T7 panels */
+.card{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 8px}
+.card h3{margin:0 0 4px;font-size:10px;letter-spacing:.08em;color:var(--main);font-weight:700}
+.kv,.row{display:flex;justify-content:space-between;gap:8px;line-height:1.5}
+.kv span,.mut{color:var(--muted)}
+.kv b{font-weight:400;text-align:right;overflow-wrap:anywhere}
+.kv b.big{font-size:16px;color:var(--text)}
+.ok{color:var(--done)}.bad{color:var(--failed)}
+.row{white-space:nowrap}.row>span:first-child{overflow:hidden;text-overflow:ellipsis}
+.sub{margin:6px 0 2px;font-size:10px;letter-spacing:.06em;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px}
+.chip i,.legend i.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;background:var(--muted)}
+.chip.s-running i{background:#7fb8f0}.chip.s-joining i{background:#e0c36a}.chip.s-blocked i{background:#f0a35a}.chip.s-done i{background:#6e9e7c}.chip.s-failed i{background:#f08a8a}
+.lnk{cursor:pointer;color:var(--text);text-decoration:underline dotted}
+.core{margin:3px 0}
+.bar{height:5px;background:var(--grid);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--muted)}
+.bar i.s-running{background:#7fb8f0}.bar i.s-joining{background:#e0c36a}.bar i.s-blocked{background:#f0a35a}
+.core.gone{opacity:.5}
+.legend{display:flex;flex-wrap:wrap;gap:3px 10px;margin-bottom:5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:7px;margin-right:4px}
+.legend i.hat{background:repeating-linear-gradient(45deg,#e0c36a 0 2px,transparent 2px 4px)}
+.legend i.dia{width:7px;height:7px;background:var(--done);transform:rotate(45deg)}
+.dtitle{font-weight:700;margin-bottom:3px;overflow-wrap:anywhere}
+.jobj{margin-left:6px;border-left:1px solid var(--line);padding-left:6px}
+.jrow{display:flex;flex-direction:column}.jkey{color:var(--muted)}
+.jstr{color:#e0c36a;overflow-wrap:anywhere}.jnum{color:#7fb8f0}
+pre{margin:2px 0;padding:4px;background:var(--panel);border-radius:3px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto;font:inherit;font-size:11px}

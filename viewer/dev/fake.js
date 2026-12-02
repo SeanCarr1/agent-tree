@@ -40,7 +40,7 @@ function buildScript() {
     t0('agent', st - 0.5, st, true, 'Agent impl-' + i);
     slices.push(...genThread(T.id, B + st, B + en, r, 's'));
     worktrees.push({ id: 'wt:impl-' + i, name: 'impl-' + i, path: '/repo/.claude/worktrees/impl-' + i, branch: 'agent/impl-' + i, thread: T.id, created: B + st - 0.2, removed: null });
-    merges.push({ id: 'merge:agent/impl-' + i, branch: 'agent/impl-' + i, thread: T.id, queued_t: B + en, rebase_t: i > 4 ? B + 96 + i * 2 : null, merged_t: B + 100 + i * 2.5, conflict: i === 5 });
+    merges.push({ id: 'merge:agent/impl-' + i, branch: 'agent/impl-' + i, thread: T.id, queued_t: B + en, rebase_t: i > 4 ? B + 100 + i * 2.5 - 9 : null, merged_t: B + 100 + i * 2.5, conflict: i === 5 });
   }
   // nested subagent under T6
   const st6 = threads.find(x => x.id === 'T6').start; const n = th('T10', 'impl-6.1 helper', 'T6', st6 + 12, st6 + 28);
@@ -49,6 +49,7 @@ function buildScript() {
   slices.push(...genThread('T10', n.start, n.end, r, 's'));
   // main joins/merges
   let k = 100; for (let i = 1; i <= 9; i++) t0('bash', k + i * 2.5 - 1.5, k + i * 2.5 - 0.2, i !== 5, 'Bash git merge agent/impl-' + i);
+  t0('test', 104, 106.5, true, 'Bash npm test'); t0('test', 108.5, 112.2, false, 'Bash npm test');
   t0('test', 124, 128, false, 'Bash npm test');
   const fx = th('T11', 'fixer', 'T0', B + 129, B + 142, { agent_type: 'fixer' });
   forks.push({ id: 'FT11', parent: 'T0', child: 'T11', t: B + 129, join_t: B + 142 });
