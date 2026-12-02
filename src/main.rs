@@ -3,7 +3,11 @@ use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
 #[derive(Parser)]
-#[command(name = "agent-tree", version, about = "See Claude Code agents, worktrees and merges as threads")]
+#[command(
+    name = "agent-tree",
+    version,
+    about = "See Claude Code agents, worktrees and merges as threads"
+)]
 struct Cli {
     #[command(subcommand)]
     cmd: Cmd,
@@ -70,7 +74,8 @@ enum Cmd {
 
 fn settings_path(p: Option<PathBuf>) -> PathBuf {
     p.unwrap_or_else(|| {
-        PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| ".".into())).join(".claude/settings.json")
+        PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| ".".into()))
+            .join(".claude/settings.json")
     })
 }
 
@@ -85,14 +90,22 @@ fn main() -> anyhow::Result<()> {
         }
         Cmd::Install { settings, dry_run } => {
             let bin = std::env::current_exe()?;
-            println!("{}", install::install(&settings_path(settings), &bin, dry_run)?);
+            println!(
+                "{}",
+                install::install(&settings_path(settings), &bin, dry_run)?
+            );
             Ok(())
         }
         Cmd::Uninstall { settings, dry_run } => {
             println!("{}", install::uninstall(&settings_path(settings), dry_run)?);
             Ok(())
         }
-        Cmd::Serve { port, log, viewer_dir, open } => run(server::ServeOpts {
+        Cmd::Serve {
+            port,
+            log,
+            viewer_dir,
+            open,
+        } => run(server::ServeOpts {
             port,
             log_path: log.unwrap_or_else(event::default_log_path),
             viewer_dir,
@@ -101,16 +114,31 @@ fn main() -> anyhow::Result<()> {
             replay: None,
             open,
         }),
-        Cmd::Demo { port, implementers, speed, viewer_dir, open } => run(server::ServeOpts {
+        Cmd::Demo {
+            port,
+            implementers,
+            speed,
+            viewer_dir,
+            open,
+        } => run(server::ServeOpts {
             port,
             log_path: event::default_log_path(),
             viewer_dir,
-            demo: Some(sim::SimConfig { implementers, ..Default::default() }),
+            demo: Some(sim::SimConfig {
+                implementers,
+                ..Default::default()
+            }),
             speed,
             replay: None,
             open,
         }),
-        Cmd::Replay { file, port, speed, viewer_dir, open } => run(server::ServeOpts {
+        Cmd::Replay {
+            file,
+            port,
+            speed,
+            viewer_dir,
+            open,
+        } => run(server::ServeOpts {
             port,
             log_path: event::default_log_path(),
             viewer_dir,
